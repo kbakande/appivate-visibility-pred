@@ -53,8 +53,10 @@ def transform_data(df):
     return clean_df
 
 if __name__ == "__main__":
-    data_dir = "../data"
-    clean_data_dir = "../clean_data"
+
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    data_dir = os.path.join(script_dir, "../data")
+    clean_data_dir = os.path.join(script_dir, "../clean_data")
 
     all_files = [os.path.join(data_dir ,"midas-open_uk-hourly-weather-obs_dv-202507_oxfordshire_00605_brize-norton_qcv-1_2019.csv"),
                  os.path.join(data_dir ,"midas-open_uk-hourly-weather-obs_dv-202507_oxfordshire_00605_brize-norton_qcv-1_2020.csv"),
@@ -66,9 +68,11 @@ if __name__ == "__main__":
 
     if raw_data_df is not None:
         clean_data_df = transform_data(raw_data_df)
+        os.makedirs(clean_data_dir, exist_ok=True)
         output_path = os.path.join(clean_data_dir, "hourly-weather-obs-2019-2020-2021.csv")
 
         clean_data_df.to_csv(output_path, index=False)
+        print("Clean data saved to clean_data folder")
 
 
 
