@@ -1,4 +1,4 @@
-import fastapi import FastAPI
+from fastapi import FastAPI
 from back import utils 
 import json 
 
