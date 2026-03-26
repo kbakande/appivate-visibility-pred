@@ -1,9 +1,10 @@
 from fastapi import FastAPI
-from pydantic import BaseModel 
+from pydantic import BaseModel
 import pandas as pd
-from forecast_visibility import run_forecast
+from model import predict
 
 app = FastAPI()
+
 
 class ModelFeatures(BaseModel):
     visibility: float = 0.0
@@ -22,32 +23,23 @@ class ModelFeatures(BaseModel):
     dayofyear: float = 0.0
 
 
-@app.get("/") 
+@app.get("/")
 def root():
-    return {"message": "API is running"} 
+    return {"message": "API is running"}
 
 
-@app.post("/predict") 
+@app.get("/health")
+def health():
+    return {"message": "API is healthy!"}
+
+
+@app.post("/predict")
 def create_item(Model: ModelFeatures):
-    keys = Model.schema()['properties'].keys()
+    keys = Model.model_json_schema()["properties"].keys()
     vals = {}
 
     for key in keys:
         vals[key] = [getattr(Model, key)]
-    
-    df = pd.DataFrame.from_dict(vals) 
-    return run_forecast(df)   
-    
 
-
-
-
-
-
-
-
-
-
-
-
-
+    df = pd.DataFrame.from_dict(vals)
+    return predict(df)

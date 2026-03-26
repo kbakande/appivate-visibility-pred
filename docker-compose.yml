@@ -1,0 +1,23 @@
+services:
+  streamlit:
+    container_name: streamlit
+    build: 
+      context: .
+      dockerfile: src/frontend/Dockerfile
+    ports:
+      - 8501:8501
+    # depends_on:
+    #   api:
+    #     condition: service_healthy
+  api:
+    container_name: api
+    build:
+      context: .
+      dockerfile: src/backend/Dockerfile
+    ports:
+    - 8000:5000
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+    #   interval: 5s
+    #   timeout: 5s
+    #   retries: 5
