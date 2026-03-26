@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: >
+  Project Achlys - Cloud Formation stack to build ec2.  
+
+Parameters:
+  ProjectName:
+    Type: String
+    Description: Enter your project name to customise the way your resources are named
+  YourRole:
+    Type: String
+    Description: Add the AWS Account ID that you are using
+
+  NetworkStackName:
+    Type: String
+    Default: project-networking
+    Description: Network stack with VPC containing Redshift instance
+  LatestAmiId:
+    # Use public Systems Manager Parameter
+    # See https://aws.amazon.com/blogs/compute/query-for-the-latest-amazon-linux-ami-ids-using-aws-systems-manager-parameter-store/
+    Type: 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>'
+    Default: '/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2'
+    Description: Automatically look up the latest AMI for Amazon Linux v2
+
+  # so our EC2 can access other things:
+  EC2InstanceProfileRoleName:
+    Type: String
+    Default: de-academy-ec2-role-instance-profile
+    Description: The shared EC2 instance profile name to use
+  EC2InstanceIngressIp:
+    Type: String
+    Description: Custom IP address for Grafana HTTP ingress rule
+  EC2UserData:
+    Type: String
+    Default: ""
+    Description: User data script to run on EC2 server boot
+
+
+Resources:
+  GrafanaEc2Instance:
+      Type: AWS::EC2::Instance
+      Properties:
+        InstanceType: t2.micro
+        ImageId:
+          Ref: LatestAmiId
+        Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${ProjectName}-ec2-grafana
+        NetworkInterfaces:
+        - AssociatePublicIpAddress: true
+          DeviceIndex: '0'
+          SubnetId:
+            Fn::ImportValue:
+              Fn::Sub: ${NetworkStackName}-PublicSubnet0ID
+          GroupSet:
+          - Fn::ImportValue:
+              Fn::Sub: ${NetworkStackName}-VPCSGID
+          - Fn::GetAtt: GrafanaEC2InstanceSecurityGroup.GroupId
+        LaunchTemplate:
+          LaunchTemplateId:
+            Ref: GrafanaEC2LaunchTemplate
+          Version:
+            Fn::GetAtt:
+            - GrafanaEC2LaunchTemplate
+            - LatestVersionNumber
+  GrafanaEC2LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName:
+        Fn::Sub: ${ProjectName}-ec2-grafana-launch-template
+      VersionDescription: '01'
+      LaunchTemplateData:
+        UserData:
+          Ref: EC2UserData
+        IamInstanceProfile:
+          Name:
+            Ref: EC2InstanceProfileRoleName
+        MetadataOptions:
+          HttpEndpoint: enabled
+          HttpProtocolIpv6: disabled
+          HttpPutResponseHopLimit: 10
+          HttpTokens: optional
+          InstanceMetadataTags: enabled
+        Monitoring:
+          Enabled: true
+        BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeType: gp3
+            VolumeSize: 8
+            Encrypted: true
+            DeleteOnTermination: true
+  GrafanaEC2InstanceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Sets ingress and egress rules for HTTP, HTTPS and SSH
+      Tags:
+      - Key: Name
+        Value:
+          Fn::Sub: ${ProjectName}-ec2-grafana
+      VpcId:
+        Fn::ImportValue:
+          Fn::Sub: ${NetworkStackName}-VPCID
+      SecurityGroupIngress:
+      - IpProtocol: tcp
+        FromPort: 80
+        ToPort: 80
+        CidrIp:
+          Fn::Sub: ${EC2InstanceIngressIp}/32
+      - IpProtocol: tcp
+        FromPort: 443
+        ToPort: 443
+        CidrIp: 0.0.0.0/0
+      SecurityGroupEgress:
+      - IpProtocol: tcp
+        FromPort: 80
+        ToPort: 80
+        CidrIp:
+          Fn::Sub: ${EC2InstanceIngressIp}/32
+      - IpProtocol: tcp
+        FromPort: 443
+        ToPort: 443
+        CidrIp: 0.0.0.0/0
