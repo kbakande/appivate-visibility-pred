@@ -58,7 +58,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Base64 encode userdate 
+      - name: Base64 encode userdata 
         id: userdata 
         run: |
           encoded=$(base64 -w 0 userdata)
@@ -107,7 +107,7 @@ jobs:
           name: ${{ env.YOUR_NAME }}-ec2-grafana-stack  
           template: ec2-stack.yml
           parameter-overrides: >-
-            ProjName=${{ env.YOUR_NAME }},
+            ProjectName=${{ env.YOUR_NAME }},
             YourRole=${{ secrets.AWS_ASSUME_ROLE_ARN }},
             EC2UserData=${{ steps.userdata.outputs.USERDATA}},
             EC2InstanceIngressIp=${{ env.IP_ADDRESS }} 
