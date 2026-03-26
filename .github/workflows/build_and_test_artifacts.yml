@@ -1,0 +1,116 @@
+name: Project Achlys - build and test  
+
+on: [push]
+
+jobs:
+  format-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r src/requirements.txt
+
+      - name: Install Formatting Tools
+        run: pip install black isort autopep8
+
+      - name: Run Black
+        run: black .
+
+      - name: Run isort
+        run: isort .
+
+      - name: Run autopep8
+        run: autopep8 --in-place --recursive .
+
+      - name: Run Testing with pytest
+        run: pytest --cov=src --cov-report=html
+
+      # - name: Upload pytest test results
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: pytest-results
+      #     path: htmlcov
+      #     # Use always() to always run this step to publish test results when there are test failures
+      #   if: ${{ always() }}
+
+  deploy:
+    name: Deploy code
+    needs: format-and-test
+    runs-on: ubuntu-latest 
+    env:
+      YOUR_NAME: 'project-achlys' 
+      IP_ADDRESS: 104.30.132.244
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Base64 encode userdata 
+        id: userdata 
+        run: |
+          encoded=$(base64 -w 0 userdata)
+          echo "USERDATA=$encoded" >> $GITHUB_OUTPUT 
+
+      - name: Configure AWS credentials 
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.AWS_ASSUME_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-duration-seconds: 1200
+
+
+      - name: Deploy to AWS CloudFormation 
+        uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0 
+        with: 
+          name: ${{ env.YOUR_NAME }}-stack
+          template: cfn-stack.yml
+          parameter-overrides: >-
+            ProjectName=${{ env.YOUR_NAME }},
+            YourRole=${{ secrets.AWS_ASSUME_ROLE_ARN }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+        with:
+          registries: ${{ secrets.AWS_ACCOUNT_ID }}
+
+      - name: Build, tag, and push image to Amazon ECR
+        id: build-publish
+        shell: bash
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ env.YOUR_NAME }}-ecr-repo
+          IMAGE_TAG: "latest"
+        run: |
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" src/.
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+          echo "IMAGE $IMAGE_TAG is pushed to $ECR_REGISTRY/$ECR_REPOSITORY"
+          echo "image_tag=$IMAGE_TAG" 
+          echo "full_image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+      - name: Deploy EC2 instance 
+        uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0
+        with:
+          name: ${{ env.YOUR_NAME }}-ec2-grafana-stack  
+          template: ec2-stack.yml
+          parameter-overrides: >-
+            ProjectName=${{ env.YOUR_NAME }},
+            YourRole=${{ secrets.AWS_ASSUME_ROLE_ARN }},
+            EC2UserData=${{ steps.userdata.outputs.USERDATA}},
+            EC2InstanceIngressIp=${{ env.IP_ADDRESS }} 
+
+
+          
