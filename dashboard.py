@@ -3,7 +3,7 @@ import requests
 import pandas as pd
 from datetime import datetime
 
-st.set_page_config(page_title="Visibility Forecast")
+st.set_page_config(page_title="Visibility Forecast", layout="centered")
 st.title("Visibility Forecaster")
 
 st.markdown("Enter the current Weather Conditions: ")
@@ -18,14 +18,11 @@ with col_2:
 
 current_date_and_time = datetime.combine(input_date, input_time)
 
-visibility = st.number_input("Current Visibility ()")
+visibility = st.number_input("Current Visibility (dm)")
 
 col1 ,col2 = st.columns(2)
 with col1:
-    
-    # hour = st.number_input("Current Hour (0-23)")
-    # month =st.number_input("Current Month (0-12)")
-    # dayofyear =st.number_input("Day of the year (1-365)")
+
     air_temperature = st.number_input("Air Temperature (degrees c)")
     dewpoint = st.number_input("Dewpoint (degreees c)")
     wetb_temp = st.number_input("Wet Bulb Temperature (degrees c)")
@@ -93,10 +90,18 @@ if st.button("24hr Forecast", type="primary"):
 
     
     if forecast_values:
+
         df = pd.DataFrame({
             "Time": future_times,
             "Visibility": forecast_values})
+        
 
-        st.line_chart(df.set_index("Time"))
+        st.markdown("Forecasted Visibility Trend")
+        st.line_chart(df.set_index("Time"),
+                      color="#4B006E",
+                      x_label="Forecast Time",
+                      y_label="Visibility (dm)")
 
+        st.markdown("Hourly Predicted data")
         st.dataframe(df, hide_index=True)
+
