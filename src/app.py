@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel 
-import pandas as pd 
+import pandas as pd
+from forecast_visibility import run_forecast
 
 app = FastAPI()
 
@@ -35,7 +36,7 @@ def create_item(Model: ModelFeatures):
         vals[key] = [getattr(Model, key)]
     
     df = pd.DataFrame.from_dict(vals) 
-    return dummy_model(df)   
+    return run_forecast(df)   
     
 
 
