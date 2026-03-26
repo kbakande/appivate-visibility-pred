@@ -1,7 +1,0 @@
-fastapi
-uvicorn[standard] 
-pandas 
-pytest 
-pytest-cov 
-coverage 
-

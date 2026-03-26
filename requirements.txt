@@ -3,4 +3,8 @@ numpy
 matplotlib
 scikit-learn
 pytest
+pytest-cov
 streamlit
+fastapi
+uvicorn[standard]
+coverage
