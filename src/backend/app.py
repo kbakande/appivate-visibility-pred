@@ -1,26 +1,25 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import pandas as pd
-from model import predict
+from src.forecast_visibility import run_forecast
 
 app = FastAPI()
 
 
 class ModelFeatures(BaseModel):
-    visibility: float = 0.0
-    wind_direction: float = 0.0
-    wind_speed: float = 0.0
-    cld_base_ht: float = 0.0
-    msl_pressure: float = 0.0
-    air_temperature: float = 0.0
-    dewpoint: float = 0.0
-    wetb_temp: float = 0.0
-    rltv_hum: float = 0.0
-    stn_pres: float = 0.0
-    snow_depth: float = 0.0
-    hour: float = 0.0
-    month: float = 0.0
-    dayofyear: float = 0.0
+    wind_direction: float
+    wind_speed: float
+    cld_base_ht: float
+    msl_pressure: float
+    air_temperature: float
+    dewpoint: float
+    wetb_temp: float
+    rltv_hum: float
+    stn_pres: float
+    snow_depth: float
+    hour: float
+    month: float
+    dayofyear: float
 
 
 @app.get("/")
@@ -42,4 +41,4 @@ def create_item(Model: ModelFeatures):
         vals[key] = [getattr(Model, key)]
 
     df = pd.DataFrame.from_dict(vals)
-    return predict(df)
+    return run_forecast(df)

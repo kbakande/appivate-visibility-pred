@@ -1,14 +1,12 @@
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
 
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
-def run_forecast():
+def run_forecast(input_df):
 
     # load dataset
     df = pd.read_csv("clean_data/hourly-weather-obs-2019-2020-2021.csv")
@@ -16,7 +14,7 @@ def run_forecast():
     df["datetime"] = pd.date_range(
         start="2019-01-01 00:00:00",
         periods=len(df),
-        freq="H"
+        freq="h"
     )
 
     df = df.set_index("datetime")
@@ -66,8 +64,19 @@ def run_forecast():
     # generate 24 hour forecast
     future_predictions = []
 
-    # latest observation used to start forecast
-    current_features = X.iloc[-1:].copy()
+    # get last visibility observations from dataset
+    vis_lag1 = df["visibility"].iloc[-1]
+    vis_lag3 = df["visibility"].iloc[-3]
+    vis_lag6 = df["visibility"].iloc[-6]
+    vis_lag24 = df["visibility"].iloc[-24]
+    
+    # add lag values to the input features
+    current_features = input_df.copy()
+    
+    current_features["vis_lag1"] = vis_lag1
+    current_features["vis_lag3"] = vis_lag3
+    current_features["vis_lag6"] = vis_lag6
+    current_features["vis_lag24"] = vis_lag24
 
     for _ in range(24):
 
@@ -81,62 +90,4 @@ def run_forecast():
         current_features["vis_lag3"] = current_features["vis_lag1"]
         current_features["vis_lag1"] = pred
 
-    # current time
-    now = pd.Timestamp.now().floor("H").to_pydatetime()
-
-    # timestamps for next 24 hours
-    future_times = pd.date_range(
-        start=now + pd.Timedelta(hours=1),
-        periods=24,
-        freq="H"
-    )
-
-    # build forecast dataframe
-    forecast_df = pd.DataFrame(
-        {"predicted_visibility": future_predictions},
-        index=future_times
-    )
-
-    # last 24 hours observations
-    recent_actual = df["visibility"].iloc[-24:].copy()
-
-    recent_actual.index = pd.date_range(
-        end=now,
-        periods=24,
-        freq="H"
-    )
-
-    print(forecast_df.head())
-
-    # plot results
-    plt.figure(figsize=(12, 6))
-
-    plt.plot(recent_actual.index, recent_actual.to_numpy(), label="Actual Visibility")
-
-    plt.plot(
-        forecast_df.index,
-        forecast_df["predicted_visibility"],
-        label="Predicted Visibility",
-        color="orange"
-    )
-
-    plt.axvline(mdates.date2num(now), linestyle="--", color="black", label="Forecast Start")  # type: ignore
-
-    plt.axhline(1000, linestyle="--", color="orange", label="1000m caution")
-    plt.axhline(550, linestyle="--", color="red", label="550m landing minimum")
-
-    plt.xlim(recent_actual.index[0], forecast_df.index[-1])
-
-    plt.title("Visibility Forecast (Next 24 Hours)")
-    plt.xlabel("Time")
-    plt.ylabel("Visibility")
-
-    plt.legend()
-    plt.show()
-
-    # return forecast values for API usage
     return future_predictions
-
-
-if __name__ == "__main__":
-    run_forecast()
