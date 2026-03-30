@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import pandas as pd
-from .forecast_visibility import run_forecast
+from src.backend.model import predict
 
 app = FastAPI()
 
@@ -35,6 +35,7 @@ def health():
 
 @app.post("/predict")
 def create_item(Model: ModelFeatures):
+
     keys = Model.model_json_schema()["properties"].keys()
     vals = {}
 
@@ -42,4 +43,5 @@ def create_item(Model: ModelFeatures):
         vals[key] = [getattr(Model, key)]
 
     df = pd.DataFrame.from_dict(vals)
-    return run_forecast(df)
+
+    return predict(df)
