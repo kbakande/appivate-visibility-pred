@@ -84,9 +84,9 @@ with tab2:
             "dayofyear": dayofyear,
         }
 
-        response = requests.post("http://api:5000/predict", json=payload)
+        # response = requests.post("http://api:5000/predict", json=payload)
 
-        forecast_values = response.json()
+        # forecast_values = response.json()
 
         st.divider()
         # example visualisation
@@ -96,32 +96,32 @@ with tab2:
             next_hour = current_date_and_time + pd.Timedelta(hours=i)
             future_times.append(next_hour.strftime("%Y-%m-%d %H:00"))
 
-        # forecast_values = [
-        #     216.762987,
-        #     489.481090,
-        #     935.225046,
-        #     1249.618147,
-        #     1387.148002,
-        #     2000.000000,
-        #     2100.837462,
-        #     2563.827372,
-        #     2703.726813,
-        #     3000.092826,
-        #     3000.278171,
-        #     3432.83762,
-        #     3874.637362,
-        #     4000.000,
-        #     4100.73672,
-        #     3673.627293,
-        #     3783.637282,
-        #     3783.637282,
-        #     3673.627293,
-        #     4100.73672,
-        #     4000.000,
-        #     4000.000,
-        #     3874.637362,
-        #     3432.83762,
-        # ]
+        forecast_values = [
+            216.762987,
+            489.481090,
+            935.225046,
+            1249.618147,
+            1387.148002,
+            2000.000000,
+            2100.837462,
+            2563.827372,
+            2703.726813,
+            3000.092826,
+            3000.278171,
+            3432.83762,
+            3874.637362,
+            4000.000,
+            4100.73672,
+            3673.627293,
+            3783.637282,
+            3783.637282,
+            3673.627293,
+            4100.73672,
+            4000.000,
+            4000.000,
+            3874.637362,
+            3432.83762,
+        ]
 
         if forecast_values:
 
@@ -133,7 +133,7 @@ with tab2:
             st.markdown("Forecasted Visibility Trend")
             st.line_chart(
                 df.set_index("Time"),
-                color="#4B006E",
+                color="#00d4ff",
                 x_label="Forecast Time",
                 y_label="Visibility (dm)",
             )
