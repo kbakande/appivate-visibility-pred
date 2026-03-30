@@ -2,6 +2,7 @@ import streamlit as st
 import requests
 import pandas as pd
 from datetime import datetime
+import altair as alt
 
 st.set_page_config(page_title="Visibility Forecast", layout="centered")
 
@@ -131,18 +132,51 @@ with tab2:
                 })
 
             st.markdown("Forecasted Visibility Trend")
-            st.line_chart(
-                df.set_index("Time"),
-                color="#00d4ff",
-                x_label="Forecast Time",
-                y_label="Visibility (dm)",
+# the actual plot of visibilities
+            vis_values = alt.Chart(df).encode(
+                x = alt.X('Time:N', title = "Forecast Time (Next 24 Hours)", sort=None),
+                y=alt.Y("Visibility:Q", title = "Visibility (dm)", scale = alt.Scale(domainMin=0))
             )
 
+            visibility_line = vis_values.mark_line(color="#00d4ff", strokeWidth=3)
+            caution_line = alt.Chart(pd.DataFrame({'y': [1000]})).mark_rule(
+                color='orange',
+                strokeDash=[5,5],
+            ).encode(y='y:Q')
+# plotting caution line at y=1000
+            caution_label = alt.Chart(pd.DataFrame({'y': [1000]})).mark_text(
+                align='left',
+                baseline='bottom',
+                dx=5,
+                text="Caution (1000)",
+                color='orange'
 
+            ).encode(y='y:Q', x=alt.value(0))
+# plotting min line at y=550
+            min_line = alt.Chart(pd.DataFrame({'y': [550]})).mark_rule(
+                color='red',
+                size=2
+            ).encode(y='y:Q')
+
+            min_label = alt.Chart(pd.DataFrame({'y': [550]})).mark_text(
+                align='left',
+                baseline='bottom',
+                dx=5,
+                text="Landing Minimum (550)",
+                color='red'
+
+            ).encode(y='y:Q', x=alt.value(0))
+
+            st.altair_chart(visibility_line + caution_line + caution_label + min_line + min_label, use_container_width=True)
+            
+        
+# highlights table values for caution or min
             def highlight_safety_warning(row):
                 val = row["Visibility"]
                 if val < 550:
                     return ['background-color: #ff4b4b; color: white']* len(row)
+                elif val < 1000:
+                    return ['background-color: #ffa500; color: black']* len(row)
                 else:
                     return['']*len(row)
             
