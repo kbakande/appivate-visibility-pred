@@ -1,12 +1,13 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import pandas as pd
-from src.forecast_visibility import run_forecast
+from .forecast_visibility import run_forecast
 
 app = FastAPI()
 
 
 class ModelFeatures(BaseModel):
+    visibility: float
     wind_direction: float
     wind_speed: float
     cld_base_ht: float
