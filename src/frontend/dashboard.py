@@ -4,12 +4,14 @@ import pandas as pd
 from datetime import datetime
 import altair as alt
 
-st.set_page_config(page_title="Visibility Forecast", layout="centered")
+st.set_page_config(page_title="Achlys", layout="centered")
 
-tab1,tab2 = st.tabs(["Homepage", "Visibility Forecaster"])
+
+tab1,tab2 = st.tabs(["Homepage", "Forecast"])
 
 with tab1:
-    st.title("DWF - Project - Achlys")
+    st.title("DWF - Project Achlys")
+    st.image("assets/Appivate_alt.png")
 
 
     col_left, col_right = st.columns(2)
@@ -22,7 +24,11 @@ with tab1:
 
     with col_right:
         st.subheader("How to Use")
-        st.write()
+        st.write("""
+                 1. Nagivate to the 'Forecast' Tab
+                 2. Enter the current weather conditions
+                 3. Click the 'Run Forecast' Button to generate  24hr forecast of visibility
+                 4. View graph and review any cautionary (orange) or minimum (red) values in the data table""")
 
 
 
@@ -63,7 +69,7 @@ with tab2:
 
     st.divider()
 
-    if st.button("24hr Forecast", type="primary"):
+    if st.button("Run Forecast", type="primary"):
         hour = current_date_and_time.hour
         month = current_date_and_time.month
         dayofyear = current_date_and_time.timetuple().tm_yday
