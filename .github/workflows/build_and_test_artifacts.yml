@@ -95,7 +95,7 @@ jobs:
           ECR_REPOSITORY: ${{ env.YOUR_NAME }}-frontend-ecr-repo
           IMAGE_TAG: "latest"
         run: |
-          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -f src/backend/Dockerfile .
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -f src/backend/Dockerfile/.
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
           echo "IMAGE $IMAGE_TAG is pushed to $ECR_REGISTRY/$ECR_REPOSITORY"
           echo "image_tag=$IMAGE_TAG" 
@@ -109,7 +109,7 @@ jobs:
           ECR_REPOSITORY: ${{ env.YOUR_NAME }}-frontend-ecr-repo
           IMAGE_TAG: "latest"
         run: |
-          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" src/frontend/.
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" src/frontend/Dockerfile/.
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
           echo "IMAGE $IMAGE_TAG is pushed to $ECR_REGISTRY/$ECR_REPOSITORY"
           echo "image_tag=$IMAGE_TAG" 
