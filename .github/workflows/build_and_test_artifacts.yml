@@ -72,7 +72,7 @@ jobs:
           role-duration-seconds: 1200
 
 
-      - name: Deploy to AWS CloudFormation 
+      - name: Create ecr repos for docker images 
         uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0 
         with: 
           name: ${{ env.YOUR_NAME }}-stack
