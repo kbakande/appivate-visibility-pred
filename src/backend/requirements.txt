@@ -2,3 +2,5 @@ fastapi[standard]
 scikit-learn
 pandas
 pydantic
+boto3
+joblib

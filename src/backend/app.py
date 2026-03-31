@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import pandas as pd
-from src.backend.model import predict
+from model import predict
 
 app = FastAPI()
 
