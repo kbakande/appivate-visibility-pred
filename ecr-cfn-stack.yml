@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: 2010-09-09
 Description: >
-  Project Achlys - Cloud Formation stack to build resources.  
+  Project Achlys - Cloud Formation stack to build ecr resources.  
 
 Parameters:
   ProjectName:
@@ -11,11 +11,11 @@ Parameters:
     Description: Add the AWS Account ID that you are using
 
 Resources:
-  MyRepository:
+  FrontEnd:
     Type: AWS::ECR::Repository
     Properties:
       EmptyOnDelete: true
-      RepositoryName: !Sub ${ProjectName}-ecr-repo
+      RepositoryName: !Sub ${ProjectName}-frontend-repo
       RepositoryPolicyText:
           Version: "2012-10-17"
           Statement: 
@@ -34,4 +34,25 @@ Resources:
                 - "ecr:UploadLayerPart"
                 - "ecr:CompleteLayerUpload"
 
-  
+  BackEnd:
+    Type: AWS::ECR::Repository
+    Properties:
+      EmptyOnDelete: true
+      RepositoryName: !Sub ${ProjectName}-backend-ecr-repo
+      RepositoryPolicyText:
+          Version: "2012-10-17"
+          Statement: 
+            - 
+              Sid: AllowPushPull
+              Effect: Allow
+              Principal: 
+                AWS: 
+                  - !Sub "${YourRole}"
+              Action: 
+                - "ecr:GetDownloadUrlForLayer"
+                - "ecr:BatchGetImage"
+                - "ecr:BatchCheckLayerAvailability"
+                - "ecr:PutImage"
+                - "ecr:InitiateLayerUpload"
+                - "ecr:UploadLayerPart"
+                - "ecr:CompleteLayerUpload"

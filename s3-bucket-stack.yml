@@ -1,0 +1,40 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: >
+  Cloud formation stack to build s3 resources
+
+Parameters:
+  ProjectName:
+    Type: String
+    Description: Enter your name in format 'first-last' to customise the way your resources are named
+
+Resources:
+  ModelS3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${ProjectName}-model-bucket'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: True
+        BlockPublicPolicy: True
+        IgnorePublicAcls: True
+        RestrictPublicBuckets: True
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-model-bucket'
+
+  ModelS3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ModelS3Bucket
+      PolicyDocument:
+        Statement:
+          - Sid: "AllowSSLRequestsOnly"
+            Action: "s3:*"
+            Principal: "*"
+            Effect: "Deny" # Block if...
+            Resource:
+              - !Sub "arn:aws:s3:::${ProjectName}-model-bucket"
+              - !Sub "arn:aws:s3:::${ProjectName}-model-bucket/*"
+            Condition:
+              Bool:
+              aws:SecureTransport: "false" # ...the request is not HTTPS
+
