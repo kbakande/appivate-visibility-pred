@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import pandas as pd
-from src.backend.model import predict
+from model import predict
 
 app = FastAPI()
 
@@ -36,12 +36,8 @@ def health():
 @app.post("/predict")
 def create_item(Model: ModelFeatures):
 
-    keys = Model.model_json_schema()["properties"].keys()
-    vals = {}
-
-    for key in keys:
-        vals[key] = [getattr(Model, key)]
-
-    df = pd.DataFrame.from_dict(vals)
+    payload = Model.model_dump()
+    new_payload = {k: [v] for k, v in payload.items()}
+    df = pd.DataFrame.from_dict(new_payload)
 
     return predict(df)
