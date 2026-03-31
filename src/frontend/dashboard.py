@@ -17,26 +17,25 @@ with tab1:
     st.image("assets/Appivate_logo.png")
 
 
-    col_left, col_right = st.columns(2)
 
-    with col_left:
+    st.markdown("<h2 style='text-align: center; color: white;'>Project Scope</h2>", unsafe_allow_html=True, width="stretch")
 
-        st.subheader("Project Scope")
-        st.write("This system provides 24 hour visibility forecasting for flight operations at RAF Brize Norton, by using Machine Learning models trained" \
-        " on historical data we aim to improve operational safety and efficiency.")
+    st.markdown("<h4 style='text-align: center; color: white;'>This system provides 24 hour visibility forecasting for flight operations at RAF Brize Norton," \
+    " by using Machine Learning models trained on historical data we aim to improve operational safety and efficiency.</h4>", unsafe_allow_html=True, width="stretch")
+    st.divider()
 
-    with col_right:
-        st.subheader("How to Use")
-        st.write("""
-                 1. Nagivate to the 'Forecast' Tab
-                 2. Enter the current weather conditions
-                 3. Click the 'Run Forecast' Button to generate  24hr forecast of visibility
-                 4. View graph and review any cautionary (orange) or minimum (red) values in the data table""")
+    st.markdown("<h3 style='text-align: center; color: white;'>How to Use:</h3>", unsafe_allow_html=True, width="stretch")
+    st.write("""
+                        1. Nagivate to the 'Forecast' Tab
+                        2. Enter the current weather conditions
+                        3. Click the 'Run Forecast' Button to generate  24hr forecast of visibility
+                        4. View graph and review any cautionary (orange) or minimum (red) values in the data table""")
+    
 
 
 
 with tab2:
-    st.title("Visibility Forecaster")
+    st.markdown("<h1 style='text-align: center; color: white;'>Visibility Forecaster</h1>", unsafe_allow_html=True, width="stretch")
 
     st.markdown("Enter the Current Weather Conditions: ")
 
@@ -204,7 +203,7 @@ with tab2:
         except Exception as e:
             st.error(f"Unexpected Error Occured {e}")    
 with tab3:
-    st.title("Model Metrics")
+    st.markdown("<h1 style='text-align: center; color: white;'>Model Metrics</h1>", unsafe_allow_html=True, width="stretch")
     st.write("These predictions are being pulled from a Random Forest Machine Learning Model." \
     " This works by creating multiple decision trees then combining the decisions for more accurate results.")
    
