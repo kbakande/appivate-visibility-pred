@@ -2,51 +2,82 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 
 
-def train_model() -> RandomForestRegressor:
+DATA_PATH = "clean_data/hourly-weather-obs-2019-2020-2021.csv"
 
-    # load dataset
-    df = pd.read_csv("clean_data/hourly-weather-obs-2019-2020-2021.csv")
 
-    # df["datetime"] = pd.date_range(
-    #     start="2019-01-01 00:00:00", periods=len(df), freq="H"
-    # )
+def train_model():
 
-    # df = df.set_index("datetime")
-
-    # create lag features
-    # df["vis_lag1"] = df["visibility"].shift(1)
-    # df["vis_lag3"] = df["visibility"].shift(3)
-    # df["vis_lag6"] = df["visibility"].shift(6)
-    # df["vis_lag24"] = df["visibility"].shift(24)
-
+    df = pd.read_csv(DATA_PATH)
     df = df.dropna()
 
-    # define features and target
-    X = df  # .drop(columns=["visibility"])
-    y = df["visibility"]
+    target = "visibility"
 
-    model = RandomForestRegressor(n_estimators=200,
-                                  max_depth=15,
-                                  random_state=42)
+    features = [
+        "wind_direction",
+        "wind_speed",
+        "cld_base_ht",
+        "visibility",
+        "msl_pressure",
+        "air_temperature",
+        "dewpoint",
+        "wetb_temp",
+        "rltv_hum",
+        "stn_pres",
+        "snow_depth",
+        "hour",
+        "month",
+        "dayofyear",
+    ]
+
+    X_list = []
+    y_list = []
+
+    # create horizon training data
+    for h in range(1, 25):
+
+        df_features = df[features].copy()
+        df_features["horizon"] = h
+
+        target_future = df[target].shift(-h)
+
+        valid_rows = target_future.dropna().index
+
+        X_list.append(df_features.loc[valid_rows])
+        y_list.append(target_future.loc[valid_rows])
+
+    X = pd.concat(X_list, ignore_index=True)
+    y = pd.concat(y_list, ignore_index=True)
+
+    model = RandomForestRegressor(
+        n_estimators=200,
+        max_depth=20,
+        min_samples_leaf=5,
+        random_state=42,
+        n_jobs=-1
+    )
 
     model.fit(X, y)
 
-    return model
+    return model, features
 
 
-model = train_model()
+# train once when API starts
+model, features = train_model()
 
 
 def predict(df: pd.DataFrame):
-    col_df = pd.read_csv("clean_data/hourly-weather-obs-2019-2020-2021.csv")
-    df = df[col_df.columns]
-    # generate 24 hour forecast
-    future_predictions = []
 
-    # latest observation used to start forecast
-    current_features = df.iloc[-1:].copy()
+    predictions = []
 
-    for _ in range(24):
-        pred = model.predict(current_features)[0]
-        future_predictions.append(round(float(pred), 1))
-    return future_predictions
+    for h in range(1, 25):
+
+        input_row = df.copy()
+        input_row["horizon"] = h
+
+        input_row = input_row[features + ["horizon"]]
+
+        pred = model.predict(input_row)[0]
+
+        predictions.append(round(float(pred), 1))
+
+    return predictions
