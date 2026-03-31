@@ -4,14 +4,17 @@ import pandas as pd
 from datetime import datetime
 import altair as alt
 
-st.set_page_config(page_title="Achlys", layout="centered")
+st.set_page_config(page_title="Project Achlys", layout="centered", page_icon="assets/Appivate_pageicon.png")
 
+col_logo, col_title = st.columns([1,4])
 
-tab1,tab2 = st.tabs(["Homepage", "Forecast"])
+with col_logo:
+    st.image("assets/Appivate_alt.png")
+tab1,tab2, tab3 = st.tabs(["Homepage", "Forecast", "Model Performance"])
 
 with tab1:
-    st.title("DWF - Project Achlys")
-    st.image("assets/Appivate_alt.png")
+    st.markdown("<h1 style='text-align: center; color: white;'>DWF - PROJECT ACHLYS</h1>", unsafe_allow_html=True, width="stretch")
+    st.image("assets/Appivate_logo.png")
 
 
     col_left, col_right = st.columns(2)
@@ -191,3 +194,25 @@ with tab2:
 
             st.markdown("Hourly Predicted data")
             st.dataframe(highlighted_df, hide_index=True)
+with tab3:
+    st.title("Model Metrics")
+    st.write("These predictions are being pulled from a Random Forest Machine Learning Model." \
+    " This works by creating multiple decision trees then combining the decisions for more accurate results.")
+   
+    st.subheader("Model $R^2$ Score:")
+    st.write("$R^2$ measures how well a model fits observed data, " \
+    "representing the proportion of variance in visibility explained by the independent variables.")
+    st.write("Current Model $R^2$ Score:")
+    st.markdown("<h1 style='text-align: center; color: red;'>0.857</h1>", unsafe_allow_html=True)
+
+    st.divider()
+    st.subheader("Mean Absolute Error:")
+    st.write("MAE shows, on average, how the predicted visibility is off by.")
+    st.write("Current Model MAE:")
+    st.markdown("<h1 style='text-align: center; color: red;'>357.38</h1>", unsafe_allow_html=True)
+
+    st.divider()
+    st.subheader("Root Mean Squared Error:")
+    st.write("RMSE squares the errors before averaging, which penalises large errors, making it sensitive to outliers.")
+    st.write("RMSE Scores here")
+
