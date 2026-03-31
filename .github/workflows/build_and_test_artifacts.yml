@@ -76,7 +76,7 @@ jobs:
         uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0 
         with: 
           name: ${{ env.YOUR_NAME }}-stack
-          template: cfn-stack.yml
+          template: ecr-cfn-stack.yml
           parameter-overrides: >-
             ProjectName=${{ env.YOUR_NAME }},
             YourRole=${{ secrets.AWS_ASSUME_ROLE_ARN }}
@@ -118,7 +118,7 @@ jobs:
       - name: Create S3 Bucket
         uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0
         with:
-          name: ${{ env.YOUR_NAME }}-s3-stack
+          name: ${{ env.YOUR_NAME }}-s3-bucket
           template: s3-bucket-stack.yml
           parameter-overrides: >-
             ProjectName=${{ env.YOUR_NAME }}
