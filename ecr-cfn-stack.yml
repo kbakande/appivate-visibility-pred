@@ -15,7 +15,7 @@ Resources:
     Type: AWS::ECR::Repository
     Properties:
       EmptyOnDelete: true
-      RepositoryName: !Sub ${ProjectName}-frontend-repo
+      RepositoryName: !Sub ${ProjectName}-frontend-ecr-repo
       RepositoryPolicyText:
           Version: "2012-10-17"
           Statement: 
