@@ -6,10 +6,10 @@ import altair as alt
 
 st.set_page_config(page_title="Project Achlys", layout="centered", page_icon="assets/Appivate_pageicon.png")
 
-col_logo, col_title = st.columns([1,4])
+col_logo, col_title = st.columns([1,2])
 
 with col_logo:
-    st.image("assets/Appivate_alt.png")
+    st.image("assets/Appivate_alt.png", width=500)
 tab1,tab2, tab3 = st.tabs(["Homepage", "Forecast", "Model Performance"])
 
 with tab1:
