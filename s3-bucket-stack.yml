@@ -36,5 +36,5 @@ Resources:
               - !Sub "arn:aws:s3:::${ProjectName}-model-bucket/*"
             Condition:
               Bool:
-              aws:SecureTransport: "false" # ...the request is not HTTPS
+                aws:SecureTransport: "false" # ...the request is not HTTPS
 
