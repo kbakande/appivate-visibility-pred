@@ -2,7 +2,6 @@ import pandas as pd
 import boto3
 import joblib
 
-
 # S3 configuration
 BUCKET_NAME = "achlys-model-bucket"
 MODEL_KEY = "visibility_model.joblib"
@@ -47,7 +46,9 @@ def load_model():
 
 # load model once when API starts
 model = load_model()
-
+print('modelll hass runnnnnn')
+print(model)
+print('after modelll printtt')
 
 def predict(df: pd.DataFrame):
 
