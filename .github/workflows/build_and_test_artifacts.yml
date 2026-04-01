@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r src/requirements.txt
+          pip install -r requirements.txt
 
       - name: Install Formatting Tools
         run: pip install black isort autopep8
@@ -32,7 +32,7 @@ jobs:
         run: autopep8 --in-place --recursive .
 
       - name: Run Testing with pytest
-        run: pytest --cov=src --cov-report=html
+        run: python3 -m pytest --cov=src --cov-report=html
 
       # - name: Upload pytest test results
       #   uses: actions/upload-artifact@v4
@@ -72,11 +72,11 @@ jobs:
           role-duration-seconds: 1200
 
 
-      - name: Deploy to AWS CloudFormation 
+      - name: Create ecr repos for docker images 
         uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0 
         with: 
           name: ${{ env.YOUR_NAME }}-stack
-          template: cfn-stack.yml
+          template: ecr-cfn-stack.yml
           parameter-overrides: >-
             ProjectName=${{ env.YOUR_NAME }},
             YourRole=${{ secrets.AWS_ASSUME_ROLE_ARN }}
@@ -87,30 +87,58 @@ jobs:
         with:
           registries: ${{ secrets.AWS_ACCOUNT_ID }}
 
-      - name: Build, tag, and push image to Amazon ECR
-        id: build-publish
+      - name: Build, tag, and push frontend image to Amazon ECR
+        id: build-publish-frontend-achlys
         shell: bash
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: ${{ env.YOUR_NAME }}-ecr-repo
+          ECR_REPOSITORY: ${{ env.YOUR_NAME }}-frontend-ecr-repo
           IMAGE_TAG: "latest"
         run: |
-          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" src/.
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -f src/frontend/Dockerfile .
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
           echo "IMAGE $IMAGE_TAG is pushed to $ECR_REGISTRY/$ECR_REPOSITORY"
           echo "image_tag=$IMAGE_TAG" 
           echo "full_image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
-      - name: Deploy EC2 instance 
+      - name: Build, tag, and push backend image to Amazon ECR
+        id: build-publish-backend-achlys
+        shell: bash
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ env.YOUR_NAME }}-backend-ecr-repo
+          IMAGE_TAG: "latest"
+        run: |
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -f src/backend/Dockerfile .
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+          echo "IMAGE $IMAGE_TAG is pushed to $ECR_REGISTRY/$ECR_REPOSITORY"
+          echo "image_tag=$IMAGE_TAG" 
+          echo "full_image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" 
+
+      - name: Create S3 Bucket
         uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0
         with:
-          name: ${{ env.YOUR_NAME }}-ec2-grafana-stack  
-          template: ec2-stack.yml
+          name: ${{ env.YOUR_NAME }}-s3-bucket
+          template: s3-bucket-stack.yml
           parameter-overrides: >-
-            ProjectName=${{ env.YOUR_NAME }},
-            YourRole=${{ secrets.AWS_ASSUME_ROLE_ARN }},
-            EC2UserData=${{ steps.userdata.outputs.USERDATA}},
-            EC2InstanceIngressIp=${{ env.IP_ADDRESS }} 
+            ProjectName=${{ env.YOUR_NAME }}
+
+
+
+
+
+
+
+      # - name: Deploy EC2 instance 
+      #   uses: aws-actions/aws-cloudformation-github-deploy@v2.0.0
+      #   with:
+      #     name: ${{ env.YOUR_NAME }}-ec2-grafana-stack  
+      #     template: ec2-stack.yml
+      #     parameter-overrides: >-
+      #       ProjectName=${{ env.YOUR_NAME }},
+      #       YourRole=${{ secrets.AWS_ASSUME_ROLE_ARN }},
+      #       EC2UserData=${{ steps.userdata.outputs.USERDATA}},
+      #       EC2InstanceIngressIp=${{ env.IP_ADDRESS }} 
 
 
           
