@@ -3,8 +3,11 @@ import requests
 import pandas as pd
 from datetime import datetime
 import altair as alt
+from pathlib import Path
 
-st.set_page_config(page_title="Project Achlys", layout="wide", page_icon="assets/Appivate_pageicon.png")
+current_dir = Path(__file__).parent
+assets_dir = current_dir/"assets"
+st.set_page_config(page_title="Project Achlys", layout="wide", page_icon=str(assets_dir/"Appivate_pageicon.png"))
 
 padding_left, main_col, paddinf_right = st.columns([1,8,1])
 
@@ -13,7 +16,7 @@ with main_col:
     col_logo, col_empty = st.columns([1,4])
 
     with col_logo:
-        st.image("assets/Appivate_alt.png", width='stretch')
+        st.image(str(assets_dir/"Appivate_alt.png"), width='stretch')
 
     tab1,tab2, tab3 = st.tabs(["Homepage", "Forecast", "Model Performance"])
 
@@ -23,7 +26,7 @@ with main_col:
         empty_col, centre_logo, empty_col_2 = st.columns([1,2,1])
 
         with centre_logo:
-            st.image("assets/Appivate_logo.png", width='stretch')
+            st.image(str(assets_dir/"Appivate_logo.png"), width='stretch')
 
 
 
@@ -209,7 +212,7 @@ with main_col:
 
                         ).encode(y='y:Q', x=alt.value(0))
 
-                        st.altair_chart(visibility_line + visibility_points + caution_line + caution_label + min_line + min_label, width='stretch')
+                        st.altair_chart(visibility_line + visibility_points + caution_line + caution_label + min_line + min_label, use_container_width=True)
                         
                     
             # highlights table values for caution or min
