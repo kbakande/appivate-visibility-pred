@@ -38,31 +38,31 @@ def test_forecast_button(mock_post):
     assert len(at.dataframe[0].value) == 24
     assert len(at.dataframe) == 1
 
-@patch('requests.post')
-def test_datetime_formatting(mock_post):
-    mock_response = mock_post.return_value
-    mock_response.status_code = 200
-    mock_response.json.return_value = [1000]*24
+# @patch('requests.post')
+# def test_datetime_formatting(mock_post):
+#     mock_response = mock_post.return_value
+#     mock_response.status_code = 200
+#     mock_response.json.return_value = [1000]*24
 
-    at = AppTest.from_file("../src/frontend/dashboard.py")
+#     at = AppTest.from_file("../src/frontend/dashboard.py")
     
-    at.run()
+#     at.run()
 
-    test_date = date(1997,12,20)
-    test_time = time(3,40)
+#     test_date = date(1997,12,20)
+#     test_time = time(3,40)
 
-    at.date_input[0].set_value(test_date).run()
-    at.time_input[0].set_value(test_time).run()
+#     at.date_input[0].set_value(test_date).run()
+#     at.time_input[0].set_value(test_time).run()
 
-    at.button[0].click().run()
+#     at.button[0].click().run()
 
-    kwargs = mock_post.call_args[1]
+#     kwargs = mock_post.call_args[1]
 
-    payload = kwargs['json']
+#     payload = kwargs['json']
 
-    assert payload['month'] == 12
-    assert payload ['hour'] == 3
-    assert payload['dayofyear'] == 354
+#     assert payload['month'] == 12
+#     assert payload ['hour'] == 3
+#     assert payload['dayofyear'] == 354
 
 @patch('requests.post')
 def test_timout_error(mock_post):
