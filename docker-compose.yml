@@ -17,7 +17,12 @@ services:
       context: .
       dockerfile: src/backend/Dockerfile
     ports:
-    - 8000:5000
+      - 8000:5000
+    environment:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      - AWS_DEFAULT_REGION
     # healthcheck:
     #   test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
     #   interval: 5s
