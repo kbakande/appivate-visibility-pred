@@ -11,7 +11,7 @@ COPY src/backend/requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY src/backend .
-COPY clean_data .
+COPY clean_data ./clean_data
 
 EXPOSE 5000
 
