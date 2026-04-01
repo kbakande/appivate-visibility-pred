@@ -64,6 +64,43 @@ def test_datetime_formatting(mock_post):
     assert payload ['hour'] == 3
     assert payload['dayofyear'] == 354
 
+@patch('requests.post')
+def test_timout_error(mock_post):
+    mock_post.side_effect = requests.exceptions.Timeout("too long to respond")
+
+    at = AppTest.from_file("../src/frontend/dashboard.py")
+    at.run()
+
+    at.button[0].click().run()
+    assert len(at.error) > 0
+    assert "Timeout Error - The API took too long to respond" in at.error[0].value
+
+@patch('requests.post')
+def test_connection_error(mock_post):
+    mock_post.side_effect = requests.exceptions.ConnectionError("no connection")
+
+    at = AppTest.from_file("../src/frontend/dashboard.py")
+    at.run()
+
+    at.button[0].click().run()
+    assert len(at.error) > 0
+    assert "Connection Refused, cannot reach the model API. Check that FastApi is running correctly" in at.error[0].value
+
+
+@patch('requests.post')
+def test_unexpected_error(mock_post):
+    mock_post.side_effect = Exception
+
+    at = AppTest.from_file("../src/frontend/dashboard.py")
+    at.run()
+
+    at.button[0].click().run()
+
+    assert len(at.error) > 0
+    assert "Unexpected Error" in at.error[0].value
+
+
+
 
 
 
