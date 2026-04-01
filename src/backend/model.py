@@ -1,68 +1,52 @@
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
+import boto3
+import joblib
 
 
-DATA_PATH = "clean_data/hourly-weather-obs-2019-2020-2021.csv"
+# S3 configuration
+BUCKET_NAME = "achlys-model-bucket"
+MODEL_KEY = "visibility_model.joblib"
+LOCAL_MODEL_PATH = "visibility_model.joblib"
 
 
-def train_model():
+# features used during training
+features = [
+    "wind_direction",
+    "wind_speed",
+    "cld_base_ht",
+    "visibility",
+    "msl_pressure",
+    "air_temperature",
+    "dewpoint",
+    "wetb_temp",
+    "rltv_hum",
+    "stn_pres",
+    "snow_depth",
+    "hour",
+    "month",
+    "dayofyear",
+]
 
-    df = pd.read_csv(DATA_PATH)
-    df = df.dropna()
 
-    target = "visibility"
+def load_model():
 
-    features = [
-        "wind_direction",
-        "wind_speed",
-        "cld_base_ht",
-        "visibility",
-        "msl_pressure",
-        "air_temperature",
-        "dewpoint",
-        "wetb_temp",
-        "rltv_hum",
-        "stn_pres",
-        "snow_depth",
-        "hour",
-        "month",
-        "dayofyear",
-    ]
+    s3 = boto3.client("s3")
 
-    X_list = []
-    y_list = []
-
-    # create horizon training data
-    for h in range(1, 25):
-
-        df_features = df[features].copy()
-        df_features["horizon"] = h
-
-        target_future = df[target].shift(-h)
-
-        valid_rows = target_future.dropna().index
-
-        X_list.append(df_features.loc[valid_rows])
-        y_list.append(target_future.loc[valid_rows])
-
-    X = pd.concat(X_list, ignore_index=True)
-    y = pd.concat(y_list, ignore_index=True)
-
-    model = RandomForestRegressor(
-        n_estimators=200,
-        max_depth=20,
-        min_samples_leaf=5,
-        random_state=42,
-        n_jobs=-1
+    # download model from S3
+    s3.download_file(
+        BUCKET_NAME,
+        MODEL_KEY,
+        LOCAL_MODEL_PATH
     )
 
-    model.fit(X, y)
+    # load model with joblib
+    model = joblib.load(LOCAL_MODEL_PATH)
 
-    return model, features
+    return model
 
 
-# train once when API starts
-model, features = train_model()
+# load model once when API starts
+model = load_model()
 
 
 def predict(df: pd.DataFrame):
