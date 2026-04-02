@@ -110,7 +110,7 @@ with main_col:
                 "dayofyear": dayofyear,
             }
             try: 
-                response = requests.post("http://35.179.138.0:8000/predict", json=payload, timeout=5)
+                response = requests.post("http://172.17.0.1:8000/predict", json=payload, timeout=5)
 
                 if response.status_code == 200:
 
