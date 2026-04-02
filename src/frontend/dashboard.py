@@ -255,8 +255,8 @@ with main_col:
         st.write("Current Model MAE:")
         st.markdown("<h1 style='text-align: center; color: #ff4b4b; font-size: 4rem; margin-top: -20px;'>357.38</h1>", unsafe_allow_html=True)
 
-        st.divider()
-        st.subheader("Root Mean Squared Error:")
-        st.write("RMSE squares the errors before averaging, which penalises large errors, making it sensitive to outliers.")
-        st.write("RMSE Scores here")
+        # st.divider()
+        # st.subheader("Root Mean Squared Error:")
+        # st.write("RMSE squares the errors before averaging, which penalises large errors, making it sensitive to outliers.")
+        # st.write("RMSE Scores here")
 
